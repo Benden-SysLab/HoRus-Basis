@@ -12,19 +12,21 @@
     state: present
     update_cache: true
 
-- name: Create GitGuardian system group
+- name: Preserve legacy standalone group until agent migration is verified
   ansible.builtin.group:
     name: "{{ gitguardian_group }}"
     system: true
+  when: gitguardian_user == 'gitguardian'
 
-- name: Create GitGuardian system user
+- name: Preserve legacy standalone user until agent migration is verified
   ansible.builtin.user:
     name: "{{ gitguardian_user }}"
     group: "{{ gitguardian_group }}"
-    home: "{{ gitguardian_data_dir }}"
+    home: /srv/horus/gitguardian
     shell: /usr/sbin/nologin
     system: true
     create_home: false
+  when: gitguardian_user == 'gitguardian'
 
 - name: Create ggshield installation directory
   ansible.builtin.file:
@@ -63,6 +65,6 @@
     src: horus-ggshield.j2
     dest: "{{ gitguardian_binary }}"
     owner: root
-    group: "{{ gitguardian_group }}"
-    mode: "0750"
+    group: root
+    mode: "0755"
 

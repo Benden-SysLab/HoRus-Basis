@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-set -a
-# shellcheck disable=SC1091
-source {{ gitguardian_env_file | quote }}
-set +a
+if [[ -z "${GITGUARDIAN_API_KEY:-}" ]] && [[ "${1:-}" != "--version" ]] && [[ "${1:-}" != "--help" ]]; then
+  echo "GITGUARDIAN_API_KEY must be supplied by the Jenkins credential binding." >&2
+  exit 2
+fi
 
-exec {{ gitguardian_upstream_binary | quote }} \
-  --config-path {{ gitguardian_config_file | quote }} \
-  --log-file {{ gitguardian_log_file | quote }} \
-  "$@"
+export GITGUARDIAN_DONT_LOAD_ENV=1
+export GGSHIELD_NO_ENDPOINT_REGISTRATION=1
+
+exec {{ gitguardian_upstream_binary | quote }} "$@"

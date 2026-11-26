@@ -21,6 +21,12 @@
     ansible_controller_operator: "{{ jenkins_ansible_user }}"
     ansible_controller_group: "{{ jenkins_ansible_group }}"
     ansible_controller_home: "{{ jenkins_ansible_home }}"
+- name: Install pinned ggshield gate on Jenkins agent
+  ansible.builtin.include_role:
+    name: gg
+  vars:
+    gitguardian_user: "{{ jenkins_agent_user }}"
+    gitguardian_group: "{{ jenkins_agent_group }}"
 - name: Install shared operator tools for Jenkins agent
   ansible.builtin.include_role:
     name: common_tools
